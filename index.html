@@ -319,7 +319,7 @@ body{
 </div>
 <script>
 /* ===== Recording: paste the Google Apps Script web-app URL here (leave "" to turn off) ===== */
-const RECORD_URL = "";
+const RECORD_URL = "https://script.google.com/macros/s/AKfycbzN_BFcB-Occ9xkXdaEVEKy7tNWBFf-yUcKPoPJR7PB0BuQmGVDPCXeh0Y6dBlvDqEvLQ/exec";
 
 (function(){
 "use strict";
@@ -599,10 +599,12 @@ function deviceLabel(){
   const kind = /iPad|Tablet/i.test(ua) ? "Tablet" : /Mobi|Android|iPhone|iPod/i.test(ua) ? "Phone" : "Computer";
   return (kind + " | " + ua).slice(0, 200);
 }
-function record(m, spinNo){
+/* event is "open" (link opened) or "spin" (SPIN pressed). Field names must match Code.gs. */
+function record(m, spinNo, event){
   if (!RECORD_URL) return;
   try{
-    fetch(RECORD_URL, { method: "POST", mode: "no-cors", body: new URLSearchParams({
+    fetch(RECORD_URL, { method: "POST", mode: "no-cors", keepalive: true, body: new URLSearchParams({
+      event: event || "spin",
       giverId: m.giverId, giver: m.giverName, receiverId: m.receiverId, receiver: m.receiverName,
       spinNo: String(spinNo), device: deviceLabel()
     }) }).catch(() => {});
@@ -640,6 +642,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !overlay.h
 
 /* ---------- Main ---------- */
 let match = null, tagNow = "", spinning = false;
+const openedTags = new Set();
 
 function setup(){
   const raw = location.hash.replace(/^#/, "");
@@ -649,6 +652,7 @@ function setup(){
   reelsEl.classList.remove("win");
   const hi = $("hi");
   if (match){
+    if (!openedTags.has(raw)){ openedTags.add(raw); record(match, 0, "open"); }
     hi.replaceChildren(document.createTextNode("Hi "), Object.assign(document.createElement("span"), { className: "nm", textContent: match.giverName }), document.createTextNode("!"));
     document.title = "Secret Santa · Hi " + match.giverName.split(/\s+/)[0] + "!";
     $("sub").hidden = false;
@@ -676,7 +680,7 @@ async function spin(){
   machine.classList.remove("jackpot");
   reelsEl.classList.remove("win");
   if (!reduced()){ lever.classList.remove("pull"); void lever.offsetWidth; lever.classList.add("pull"); }
-  record(match, nextSpinNo(tagNow));
+  record(match, nextSpinNo(tagNow), "spin");
   live.textContent = "Spinning…";
 
   Sound.init();
