@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b3324">
+<title>Secret Santa Lucky Draw · EndureAir</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pine:#0b3324; --pine-2:#05200f; --pine-3:#145238;
+  --red:#d3172e; --red-d:#8e0b1d; --red-dd:#5a0612;
+  --gold:#f6c945; --gold-l:#fff1b3; --gold-d:#a8780c;
+  --cream:#fffaf0; --ink:#2a0a0f;
+  --sym:clamp(54px, min(19vw, 9.4vh), 96px);
+  --frame:clamp(12px, 3.2vw, 18px);
+  --display:"Mountains of Christmas", "Georgia", serif;
+  --ui:"Baloo 2", "Trebuchet MS", system-ui, sans-serif;
+  --emoji:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:var(--ui); color:var(--cream);
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, #1d6a48 0%, transparent 70%),
+    radial-gradient(ellipse 70% 50% at 50% 110%, #0f4a33 0%, transparent 70%),
+    linear-gradient(180deg, var(--pine) 0%, var(--pine-2) 100%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+#snow,#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#snow{z-index:0}
+#confetti{z-index:0}
+.overlay .card{z-index:1}
+.hills{position:fixed;left:0;right:0;bottom:0;height:min(32vh,260px);z-index:0;pointer-events:none;opacity:.95}
+.hills svg{width:100%;height:100%;display:block}
+
+.stage{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:clamp(14px,3vh,28px) 14px clamp(18px,3vh,30px);gap:clamp(10px,2vh,18px)}
+
+/* ---------- Greeting ---------- */
+.hello{text-align:center;max-width:620px}
+.kicker{margin:0;font-size:clamp(11px,2.9vw,13px);font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);opacity:.9}
+.hello h1{margin:.1em 0 0;font-family:var(--display);font-weight:700;line-height:1.05;
+  font-size:clamp(30px,8.6vw,52px);color:#fff;
+  text-shadow:0 2px 0 #0a2a1c,0 0 22px rgba(255,255,255,.25)}
+.hello h1 .nm{color:var(--gold-l);background:linear-gradient(180deg,#fff7cf,#f6c945 55%,#d89a12);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 rgba(10,42,28,.9))}
+.sub{margin:.35em 0 0;font-size:clamp(14px,3.8vw,17px);font-weight:500;color:#d7efe2}
+
+/* ---------- Machine ---------- */
+.machine-wrap{position:relative;width:min(100%,520px)}
+.machine{
+  position:relative;border-radius:30px;padding:var(--frame);
+  background:repeating-linear-gradient(-45deg,#e11d32 0 13px,#fff 13px 26px);
+  box-shadow:
+    0 0 0 3px var(--gold-d), 0 0 0 5px var(--gold),
+    0 0 40px rgba(246,201,69,.25), 0 28px 60px rgba(0,0,0,.55);
+}
+.machine::before{ /* glossy candy shine */
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 40%,rgba(0,0,0,.18));
+}
+.bulbs{position:absolute;inset:0;pointer-events:none;z-index:3}
+.bulb{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff 0 20%,#ffe58a 40%,#f2a900 100%);
+  box-shadow:0 0 6px 2px rgba(255,214,90,.85),0 0 14px rgba(255,200,60,.6);
+  animation:chase 1.2s steps(1,end) infinite;animation-delay:var(--d,0s)}
+.bulb.alt{background:radial-gradient(circle at 35% 35%,#fff 0 20%,#ff9aa5 40%,#e0142e 100%);box-shadow:0 0 6px 2px rgba(255,90,110,.8),0 0 14px rgba(255,60,80,.5)}
+@keyframes chase{0%{opacity:1;transform:scale(1)}50%{opacity:.28;transform:scale(.82)}}
+.jackpot .bulb{animation-duration:.28s}
+
+.cabinet{
+  position:relative;z-index:2;border-radius:18px;padding:clamp(10px,2.6vw,18px);
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 0%,rgba(255,255,255,.18),transparent 70%),
+    linear-gradient(180deg,#b5132a 0%,#7e0a1b 60%,#5c0614 100%);
+  box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 0 5px var(--gold-d),inset 0 10px 30px rgba(0,0,0,.35);
+  display:flex;flex-direction:column;gap:clamp(10px,1.8vh,14px);
+}
+
+/* sign */
+.sign{
+  position:relative;text-align:center;border-radius:14px;padding:.25em .5em .2em;
+  background:linear-gradient(180deg,#0e3d2a,#072619);
+  box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 0 4px #5f430a,0 4px 0 rgba(0,0,0,.35),inset 0 0 26px rgba(0,0,0,.6);
+}
+.sign-txt{display:block;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+  font-size:clamp(20px,6.2vw,34px);line-height:1.15;white-space:nowrap;
+  background:linear-gradient(180deg,#fffbe0 0%,#ffd75a 45%,#e8a514 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 6px rgba(255,205,80,.65)) drop-shadow(0 2px 0 #3d2a04);
+  animation:signGlow 2.4s ease-in-out infinite}
+.sign-txt .holly{font-family:var(--emoji);-webkit-text-fill-color:initial;color:initial;font-size:.62em;vertical-align:.18em;filter:none}
+@keyframes signGlow{50%{filter:drop-shadow(0 0 12px rgba(255,215,100,.95)) drop-shadow(0 2px 0 #3d2a04)}}
+.jackpot .sign-txt{animation:signFlash .3s steps(1,end) infinite}
+@keyframes signFlash{50%{opacity:.35}}
+
+/* reels */
+.reels-box{position:relative;border-radius:16px;padding:clamp(7px,1.6vw,11px);
+  background:linear-gradient(180deg,#2a0409,#140205);
+  box-shadow:inset 0 3px 10px rgba(0,0,0,.8),0 0 0 2px var(--gold-d),0 1px 0 3px rgba(255,255,255,.08)}
+.reels{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(6px,1.6vw,10px)}
+.reel-frame{border-radius:12px;padding:4px;
+  background:linear-gradient(135deg,#fff6c4 0%,#e9b526 25%,#8c640a 50%,#f3cf55 75%,#fff1a8 100%);
+  box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.reel{position:relative;height:calc(var(--sym) * 3);overflow:hidden;border-radius:9px;
+  background:linear-gradient(90deg,#e9e1cf,#fffdf7 30%,#fffdf7 70%,#e9e1cf)}
+.reel::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,rgba(20,0,4,.62) 0%,rgba(20,0,4,0) 26%,rgba(20,0,4,0) 74%,rgba(20,0,4,.62) 100%)}
+.strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.strip.blur{filter:url(#vblur)}
+.sym{height:var(--sym);display:flex;align-items:center;justify-content:center;
+  font-family:var(--emoji);font-size:calc(var(--sym) * .58);line-height:1;user-select:none}
+.seven{font-family:var(--ui);font-weight:800;font-size:1.25em;line-height:1;color:#e0142e;
+  text-shadow:0 0 0 #000, 2px 2px 0 #f6c945, -1px -1px 0 #f6c945, 1px -1px 0 #f6c945, -1px 1px 0 #f6c945, 3px 4px 4px rgba(0,0,0,.3)}
+.hit{position:absolute;left:3px;right:3px;top:var(--sym);height:var(--sym);z-index:4;border-radius:8px;pointer-events:none;opacity:0;
+  box-shadow:inset 0 0 0 3px #ffd34d,0 0 18px 4px rgba(255,211,77,.9),inset 0 0 22px rgba(255,211,77,.55)}
+.win .hit{animation:hit .45s ease-in-out infinite alternate}
+@keyframes hit{from{opacity:.35}to{opacity:1}}
+.reel-frame.thunk{animation:thunk .22s ease-out}
+@keyframes thunk{40%{transform:translateY(3px)}}
+
+.payline{position:absolute;left:-2px;right:-2px;top:50%;height:0;z-index:5;pointer-events:none}
+.payline::before,.payline::after{content:"";position:absolute;top:-9px;border:9px solid transparent}
+.payline::before{left:-8px;border-left:12px solid var(--gold)}
+.payline::after{right:-8px;border-right:12px solid var(--gold)}
+.payline i{position:absolute;left:6px;right:6px;top:-1px;height:2px;background:rgba(224,20,46,.55);box-shadow:0 0 6px rgba(224,20,46,.6)}
+.glass{position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:10px;
+  background:linear-gradient(165deg,rgba(255,255,255,.28) 0%,rgba(255,255,255,.06) 28%,rgba(255,255,255,0) 45%)}
+
+.paytable{display:flex;align-items:center;justify-content:center;gap:.5em;margin:0 auto;padding:.15em .9em;border-radius:999px;
+  background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px rgba(246,201,69,.55);
+  font-size:clamp(11px,3vw,13px);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-l)}
+.paytable .e{font-family:var(--emoji);letter-spacing:0;font-size:1.2em}
+
+/* spin button */
+.controls{display:flex;justify-content:center;padding-bottom:4px}
+.spin{
+  --press:0px;
+  position:relative;cursor:pointer;border:0;border-radius:999px;
+  min-width:min(76%,300px);padding:.22em 1.2em .14em;
+  font-family:var(--ui);font-weight:800;font-size:clamp(26px,7.4vw,38px);letter-spacing:.1em;color:#fff;
+  background:radial-gradient(ellipse 80% 60% at 50% 20%,#ff6a78 0%,#e3192f 45%,#a50d20 100%);
+  text-shadow:0 2px 0 #6e0613;
+  box-shadow:
+    0 0 0 4px #fff, 0 0 0 9px #1f8a4c, 0 0 0 11px #0d4f2a,
+    0 calc(10px - var(--press)) 0 9px #0a3d20,
+    0 calc(16px - var(--press)) 24px 8px rgba(0,0,0,.5),
+    inset 0 -6px 12px rgba(80,0,10,.5), inset 0 4px 8px rgba(255,255,255,.45);
+  transform:translateY(var(--press));
+  transition:transform .08s ease, box-shadow .08s ease, filter .2s;
+  margin:12px 0 16px;
+}
+.spin::after{content:"";position:absolute;left:14%;right:14%;top:7%;height:34%;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0));pointer-events:none}
+.spin:hover{filter:brightness(1.08)}
+.spin:active,.spin.down{--press:7px}
+.spin:focus-visible{outline:3px dashed var(--gold);outline-offset:14px}
+.spin:disabled{cursor:default;filter:saturate(.75) brightness(.92)}
+.spin.again{font-size:clamp(22px,6.2vw,32px)}
+
+/* lever (laptop only) */
+.lever{display:none}
+@media (min-width:760px){
+  .lever{display:block;position:absolute;right:-46px;top:34%;width:46px;height:160px;cursor:pointer}
+  .lever-base{position:absolute;left:0;top:64px;width:26px;height:40px;border-radius:0 12px 12px 0;
+    background:linear-gradient(90deg,#8c640a,#f3cf55 50%,#8c640a);box-shadow:0 4px 8px rgba(0,0,0,.5)}
+  .lever-arm{position:absolute;left:16px;top:-6px;width:10px;height:90px;transform-origin:50% 100%;border-radius:5px;
+    background:linear-gradient(90deg,#9a9a9a,#f4f4f4 50%,#8a8a8a)}
+  .lever-knob{position:absolute;left:-12px;top:-28px;width:34px;height:34px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#ff8a95,#e3192f 45%,#8e0b1d);box-shadow:0 4px 10px rgba(0,0,0,.5)}
+  .lever.pull .lever-arm{animation:pull .7s ease-in-out}
+  @keyframes pull{45%{transform:scaleY(-.85)}100%{transform:scaleY(1)}}
+}
+
+/* no-link message */
+.nolink{max-width:420px;text-align:center;border-radius:18px;padding:16px 20px;
+  background:rgba(255,250,240,.96);color:var(--ink);box-shadow:0 0 0 3px var(--gold),0 14px 30px rgba(0,0,0,.4)}
+.nolink p{margin:0}
+.nolink .big{font-size:clamp(17px,4.6vw,20px);font-weight:800;color:#8e0b1d}
+.nolink .small{margin-top:.3em;font-size:14px;color:#5b4a3f}
+.no-tag .reels-box{filter:saturate(.7) brightness(.85)}
+
+.facts{list-style:none;margin:.55em 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.facts li{display:flex;align-items:center;gap:.35em;padding:.15em .8em;border-radius:999px;font-size:clamp(13px,3.6vw,15px);font-weight:600;color:#fff;
+  background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.facts b{color:var(--gold-l);font-weight:800}
+.facts .fi{font-family:var(--emoji)}
+.foot{margin:0;font-size:12.5px;font-weight:700;color:#f2fbf6;text-align:center;text-shadow:0 1px 3px rgba(0,30,15,.9),0 0 8px rgba(0,30,15,.6)}
+
+/* ---------- Result card ---------- */
+.overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;
+  background:radial-gradient(circle at 50% 45%,rgba(9,40,26,.55),rgba(2,14,8,.86));
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fade .25s ease-out}
+.overlay[hidden]{display:none}
+@keyframes fade{from{opacity:0}}
+.card{position:relative;width:min(100%,460px);text-align:center;color:var(--ink);
+  border-radius:24px;padding:46px 22px 22px;
+  background:
+    radial-gradient(circle at 50% 0%,#fff 0%,transparent 60%),
+    linear-gradient(180deg,#fffaf0,#fbefd6);
+  box-shadow:0 0 0 4px var(--gold),0 0 0 10px #c8102e,0 0 0 12px var(--gold),0 30px 80px rgba(0,0,0,.6),0 0 80px rgba(246,201,69,.35);
+  animation:pop .6s cubic-bezier(.18,1.5,.4,1) both}
+@keyframes pop{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;border-radius:24px 24px 0 0;
+  background:repeating-linear-gradient(-45deg,#e11d32 0 10px,#fff 10px 20px)}
+.badge{position:absolute;left:50%;top:-38px;width:76px;height:76px;margin-left:-38px;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--emoji);font-size:40px;line-height:1;
+  background:radial-gradient(circle at 35% 30%,#2bb36a,#137a40 60%,#0b4d28);box-shadow:0 0 0 4px var(--gold),0 8px 18px rgba(0,0,0,.4);
+  animation:wobble 1.6s ease-in-out .6s infinite}
+@keyframes wobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+.card .k1{margin:0;font-family:var(--display);font-size:clamp(26px,7vw,34px);color:#127a3e;line-height:1.1}
+.card .k2{margin:.35em 0 0;font-size:clamp(14px,3.8vw,16px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7a5b16}
+.rname{margin:.18em 0 .1em;font-family:var(--ui);font-weight:800;line-height:1.05;overflow-wrap:anywhere;
+  font-size:clamp(34px,10vw,56px);color:#c8102e;
+  text-shadow:0 3px 0 #f6c945,0 6px 14px rgba(200,16,46,.25);
+  animation:namePop .7s cubic-bezier(.2,1.8,.4,1) .35s both}
+@keyframes namePop{0%{transform:scale(0);opacity:0}100%{transform:none;opacity:1}}
+.rid{display:inline-block;margin:.5em 0 0;padding:.12em .9em;border-radius:999px;background:#0f5c34;color:#fff;font-weight:700;font-size:clamp(16px,4.4vw,19px);letter-spacing:.06em}
+.cfacts{margin:.9em 0 0;font-size:15px;font-weight:700;color:#7a5b16}
+.note{margin:.9em 0 0;font-size:15px;color:#5b4a3f}
+.ok{margin-top:16px;cursor:pointer;border:0;border-radius:999px;padding:.35em 1.6em .25em;font-family:var(--ui);font-weight:800;font-size:19px;color:#fff;
+  background:linear-gradient(180deg,#2bb36a,#137a40);box-shadow:0 5px 0 #0b4d28,0 8px 16px rgba(0,0,0,.25);transition:transform .08s, box-shadow .08s}
+.ok:active{transform:translateY(4px);box-shadow:0 1px 0 #0b4d28,0 3px 8px rgba(0,0,0,.25)}
+.ok:focus-visible{outline:3px dashed #c8102e;outline-offset:4px}
+
+.sound{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:40;width:44px;height:44px;border-radius:50%;cursor:pointer;
+  display:grid;place-items:center;font-family:var(--emoji);font-size:20px;line-height:1;border:0;
+  background:rgba(5,32,15,.55);box-shadow:inset 0 0 0 2px var(--gold),0 4px 12px rgba(0,0,0,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.sound:hover{background:rgba(5,32,15,.75)}
+.sound:focus-visible{outline:3px dashed var(--gold);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (max-height:620px) and (min-width:700px){ :root{--sym:clamp(50px,9.5vh,100px)} }
+
+@media (prefers-reduced-motion: reduce){
+  .bulb,.sign-txt,.badge,.jackpot .bulb,.jackpot .sign-txt{animation:none !important}
+  .card,.rname,.overlay{animation:none !important}
+  .win .hit{animation:none;opacity:1}
+  .spin,.ok{transition:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="vblur" x="0" y="-20%" width="100%" height="140%"><feGaussianBlur stdDeviation="0 7"/></filter>
+</svg>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="hills" aria-hidden="true">
+  <svg viewBox="0 0 1200 260" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4fbff"/><stop offset="1" stop-color="#cfe3ea"/></linearGradient>
+      <g id="tree"><path d="M0 0 L-22 34 H-10 L-30 64 H-14 L-38 98 H38 L14 64 H30 L10 34 H22 Z" fill="#06261a"/><rect x="-5" y="98" width="10" height="14" fill="#03160e"/></g>
+    </defs>
+    <use href="#tree" transform="translate(70 92) scale(.9)"/><use href="#tree" transform="translate(150 70) scale(1.25)"/>
+    <use href="#tree" transform="translate(250 110) scale(.7)"/><use href="#tree" transform="translate(960 96) scale(.85)"/>
+    <use href="#tree" transform="translate(1050 62) scale(1.3)"/><use href="#tree" transform="translate(1140 104) scale(.75)"/>
+    <path d="M0 180 C150 140 300 150 420 175 C560 205 700 150 850 160 C980 170 1080 140 1200 150 V260 H0 Z" fill="#dbeef3" opacity=".55"/>
+    <path d="M0 205 C200 175 330 200 520 210 C700 220 860 180 1020 195 C1100 202 1160 195 1200 190 V260 H0 Z" fill="url(#hs)"/>
+  </svg>
+</div>
+
+<button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Sound on" title="Sound on/off">🔊</button>
+<main class="stage" id="stage">
+  <header class="hello">
+    <p class="kicker">EndureAir Systems · Secret Santa 2026</p>
+    <h1 id="hi">Ho ho ho!</h1>
+    <p class="sub" id="sub">Who is your Secret Santa child? Press <b>SPIN</b> to find out!</p>
+    <ul class="facts" aria-label="Gift details"><li><span class="fi">📅</span>Gift day: <b>25 Dec</b></li><li><span class="fi">💰</span>Budget: <b>₹500</b></li></ul>
+  </header>
+
+  <div class="nolink" id="nolink" hidden>
+    <p class="big">Open your personal link from HR to play.</p>
+    <p class="small" id="nolinkHint">Every employee gets their own link by email.</p>
+  </div>
+
+  <div class="machine-wrap">
+    <div class="machine" id="machine">
+      <div class="bulbs" id="bulbs" aria-hidden="true"></div>
+      <div class="cabinet">
+        <div class="sign"><span class="sign-txt"><span class="holly">🎄</span> Merry Christmas <span class="holly">🎄</span></span></div>
+        <div class="reels-box">
+          <div class="reels" id="reels" aria-hidden="true">
+            <div class="reel-frame"><div class="reel"><div class="strip"></div><div class="hit"></div></div></div>
+            <div class="reel-frame"><div class="reel"><div class="strip"></div><div class="hit"></div></div></div>
+            <div class="reel-frame"><div class="reel"><div class="strip"></div><div class="hit"></div></div></div>
+            <div class="payline"><i></i></div>
+            <div class="glass"></div>
+          </div>
+        </div>
+        <div class="paytable"><span class="e">🎁🎁🎁</span><span>= your match</span></div>
+        <div class="controls"><button class="spin" id="spin" type="button">SPIN</button></div>
+      </div>
+    </div>
+    <div class="lever" id="lever" aria-hidden="true"><div class="lever-base"></div><div class="lever-arm"><div class="lever-knob"></div></div></div>
+  </div>
+
+  <p class="foot">Shh… keep your match a secret 🤫</p>
+  <p class="sr" id="live" aria-live="polite"></p>
+</main>
+
+<div class="overlay" id="result" hidden>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="rname" aria-describedby="k2">
+    <div class="badge" aria-hidden="true">🎁</div>
+    <p class="k1" id="k2">Your Secret Santa child is</p>
+    <h2 class="rname" id="rname"></h2>
+    <span class="rid">ID <b id="rid"></b></span>
+    <p class="cfacts">📅 25 Dec &nbsp;·&nbsp; 💰 Budget ₹500</p>
+    <button class="ok" id="ok" type="button">Got it!</button>
+  </div>
+</div>
+<script>
+/* ===== Recording: paste the Google Apps Script web-app URL here (leave "" to turn off) ===== */
+const RECORD_URL = "";
+
+(function(){
+"use strict";
+
+/* ---------- Link decoding (must match the Organizer) ---------- */
+const KEY = new TextEncoder().encode("EndureAir-SecretSanta-2026");
+function mask(i, s){ return KEY[(i + s) % KEY.length] ^ ((i * 31 + s * 7 + 11) & 255); }
+function b64urlToBytes(str){
+  let s = str.replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function readTag(tag){
+  try{
+    tag = decodeURIComponent(String(tag || "")).trim();
+    if (!tag || !/^[A-Za-z0-9_-]+$/.test(tag)) return null;
+    const b = b64urlToBytes(tag);
+    if (b.length < 3) return null;
+    const salt = b[0], check = b[b.length - 1];
+    const plain = new Uint8Array(b.length - 2);
+    let sum = salt;
+    for (let i = 0; i < plain.length; i++){
+      plain[i] = b[i + 1] ^ mask(i, salt);
+      sum = (sum * 31 + plain[i]) & 255;
+    }
+    if (sum !== check) return null;
+    const parts = new TextDecoder("utf-8", { fatal: true }).decode(plain).split("|");
+    if (parts.length !== 4 || parts.some(p => !p.trim())) return null;
+    return { giverId: parts[0].trim(), giverName: parts[1].trim(), receiverId: parts[2].trim(), receiverName: parts[3].trim() };
+  }catch(e){ return null; }
+}
+window.readTag = readTag; // handy for testing in the console
+
+/* ---------- Elements ---------- */
+const $ = id => document.getElementById(id);
+const stage = $("stage"), machine = $("machine"), reelsEl = $("reels"), spinBtn = $("spin"), lever = $("lever");
+const overlay = $("result"), okBtn = $("ok"), live = $("live");
+const reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+const reduced = () => reduceMQ.matches;
+
+/* ---------- Symbols & reels ---------- */
+const GIFT = "🎁";
+const SYMS = ["7", "🎁", "🔔", "⭐", "🎄", "⛄", "🦌"];
+const NON_GIFT = SYMS.filter(s => s !== GIFT);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+function symEl(s){
+  const d = document.createElement("div");
+  d.className = "sym";
+  if (s === "7"){ const sp = document.createElement("span"); sp.className = "seven"; sp.textContent = "7"; d.appendChild(sp); }
+  else d.textContent = s;
+  return d;
+}
+const reels = [...reelsEl.querySelectorAll(".reel")].map(r => ({
+  frame: r.parentElement, reel: r, strip: r.querySelector(".strip"), visible: [pick(NON_GIFT), pick(NON_GIFT), pick(NON_GIFT)]
+}));
+function renderStatic(r){
+  r.strip.replaceChildren(...r.visible.map(symEl));
+  r.strip.style.transform = "translate3d(0,0,0)";
+}
+if (reels[0].visible[1] === reels[1].visible[1] && reels[1].visible[1] === reels[2].visible[1]) reels[2].visible[1] = NON_GIFT.find(x => x !== reels[0].visible[1]);
+reels.forEach(renderStatic);
+const symH = () => reels[0].reel.clientHeight / 3;
+
+/* Build a strip: top 3 = final view (gift in the middle), bottom 3 = what is showing now.
+   Animating translateY from -(L-3)H to 0 makes the symbols roll downward like a real reel. */
+function spinReel(r, idx){
+  const fillerCount = reduced() ? 3 : 22 + idx * 9;
+  const finalView = [pick(NON_GIFT), GIFT, pick(NON_GIFT)];
+  const filler = Array.from({ length: fillerCount }, () => pick(SYMS));
+  const list = finalView.concat(filler, r.visible);
+  r.strip.replaceChildren(...list.map(symEl));
+  r.visible = finalView;
+  const H = symH(), start = -(list.length - 3) * H;
+  r.strip.style.transform = "translate3d(0,0,0)";
+
+  if (reduced()){
+    const a = r.strip.animate([{ transform: `translate3d(0,${start}px,0)`, opacity: .2 }, { transform: "translate3d(0,0,0)", opacity: 1 }],
+      { duration: 380, delay: idx * 140, easing: "ease-out", fill: "backwards" });
+    return a.finished.then(() => renderStatic(r));
+  }
+
+  const dur = 2200 + idx * 800;
+  const a = r.strip.animate([
+    { transform: `translate3d(0,${start}px,0)`, offset: 0, easing: "ease-in-out" },
+    { transform: `translate3d(0,${start - H * 0.32}px,0)`, offset: 0.07, easing: "cubic-bezier(.32,.12,.22,1.06)" },
+    { transform: "translate3d(0,0,0)", offset: 1 }
+  ], { duration: dur });
+  setTimeout(() => r.strip.classList.add("blur"), dur * 0.08);
+  setTimeout(() => r.strip.classList.remove("blur"), dur * 0.74);
+  return a.finished.then(() => {
+    r.strip.classList.remove("blur");
+    renderStatic(r);
+    r.frame.classList.remove("thunk"); void r.frame.offsetWidth; r.frame.classList.add("thunk");
+    Sound.thunk([-0.45, 0, 0.45][idx]);
+  });
+}
+
+/* ---------- Marquee bulbs ---------- */
+function layoutBulbs(){
+  const box = $("bulbs");
+  const w = machine.offsetWidth, h = machine.offsetHeight;
+  const f = parseFloat(getComputedStyle(machine).paddingLeft) || 16;
+  const inset = f / 2, gap = w < 400 ? 22 : 26;
+  const pts = [];
+  const nx = Math.max(2, Math.round((w - 2 * inset - 2 * 14) / gap));
+  const ny = Math.max(2, Math.round((h - 2 * inset - 2 * 14) / gap));
+  const x0 = inset + 14, x1 = w - inset - 14, y0 = inset + 14, y1 = h - inset - 14;
+  for (let i = 0; i <= nx; i++) pts.push([x0 + (x1 - x0) * i / nx, inset]);
+  for (let i = 1; i < ny; i++) pts.push([w - inset, y0 + (y1 - y0) * i / ny]);
+  for (let i = nx; i >= 0; i--) pts.push([x0 + (x1 - x0) * i / nx, h - inset]);
+  for (let i = ny - 1; i >= 1; i--) pts.push([inset, y0 + (y1 - y0) * i / ny]);
+  box.replaceChildren(...pts.map(([x, y], i) => {
+    const b = document.createElement("span");
+    b.className = "bulb" + (i % 3 === 2 ? " alt" : "");
+    b.style.left = x + "px"; b.style.top = y + "px";
+    b.style.setProperty("--d", (-(i % 2) * 0.6) + "s");
+    return b;
+  }));
+}
+if ("ResizeObserver" in window) new ResizeObserver(layoutBulbs).observe(machine);
+else window.addEventListener("resize", layoutBulbs);
+layoutBulbs();
+
+/* ---------- Snow ---------- */
+(function snow(){
+  const c = $("snow"), ctx = c.getContext("2d");
+  let W, H, flakes = [], dpr = Math.min(window.devicePixelRatio || 1, 2), raf = 0;
+  function size(){
+    W = innerWidth; H = innerHeight;
+    c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(140, W * H / 9000));
+    flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.4 + .6, s: Math.random() * .7 + .3, w: Math.random() * Math.PI * 2 }));
+    draw();
+  }
+  function draw(){
+    ctx.clearRect(0, 0, W, H);
+    for (const f of flakes){
+      ctx.globalAlpha = .45 + f.r / 6;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
+    }
+  }
+  function tick(){
+    for (const f of flakes){
+      f.y += f.s * (f.r * .5 + .4); f.w += .01; f.x += Math.sin(f.w) * .35;
+      if (f.y > H + 4){ f.y = -4; f.x = Math.random() * W; }
+    }
+    draw(); raf = requestAnimationFrame(tick);
+  }
+  function run(){ cancelAnimationFrame(raf); if (!reduced()) raf = requestAnimationFrame(tick); else draw(); }
+  addEventListener("resize", size); size(); run();
+  reduceMQ.addEventListener && reduceMQ.addEventListener("change", run);
+})();
+
+/* ---------- Confetti ---------- */
+function confetti(){
+  if (reduced()) return;
+  const c = $("confetti"), ctx = c.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 2);
+  const W = innerWidth, H = innerHeight;
+  c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cols = ["#e3192f", "#f6c945", "#1f9e57", "#ffffff", "#ff8a95", "#ffe58a"];
+  const ps = [];
+  const burst = (x, y, n, spread) => { for (let i = 0; i < n; i++){
+    const a = -Math.PI / 2 + (Math.random() - .5) * spread, v = 7 + Math.random() * 9;
+    ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 6 + Math.random() * 6, h: 8 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: pick(cols), life: 0, circle: Math.random() < .25 });
+  }};
+  burst(W * .5, H * .55, 140, 2.4); burst(0, H * .8, 70, 1.2); burst(W, H * .8, 70, 1.2);
+  ps.forEach((p, i) => { if (i >= 140 && i < 210) p.vx = Math.abs(p.vx) + 3; if (i >= 210) p.vx = -Math.abs(p.vx) - 3; });
+  const t0 = performance.now();
+  (function frame(t){
+    ctx.clearRect(0, 0, W, H);
+    const age = t - t0;
+    for (const p of ps){
+      p.vy += .22; p.vx *= .99; p.vy *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.globalAlpha = Math.max(0, 1 - age / 4200); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.c;
+      if (p.circle){ ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2); ctx.fill(); }
+      else ctx.fillRect(-p.w / 2, -p.h / 2 * Math.abs(Math.cos(p.r * 2)), p.w, p.h * Math.abs(Math.cos(p.r * 2)) + 1);
+      ctx.restore();
+    }
+    if (age < 4300) requestAnimationFrame(frame); else ctx.clearRect(0, 0, W, H);
+  })(t0);
+}
+
+/* ---------- Sound (made in the browser, no files) ---------- */
+const Sound = (function(){
+  let ctx = null, master = null, noise = null;
+  let on = true;
+  try{ on = localStorage.getItem("ss2026-sound") !== "off"; }catch(e){}
+  function init(){
+    if (ctx) return ctx.state === "suspended" ? ctx.resume() : null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 8; comp.ratio.value = 6; comp.attack.value = 0.002; comp.release.value = 0.12;
+    master = ctx.createGain(); master.gain.value = 1.0; master.connect(comp); comp.connect(ctx.destination);
+    noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.2), ctx.sampleRate);
+    const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  function out(pan){
+    if (!ctx.createStereoPanner) return master;
+    const p = ctx.createStereoPanner(); p.pan.value = pan || 0; p.connect(master); return p;
+  }
+  /* one click of the reel passing the window */
+  function tick(pan){
+    if (!on || !ctx) return;
+    const t = ctx.currentTime, src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = noise; bp.type = "bandpass"; bp.frequency.value = 1700 + Math.random() * 700; bp.Q.value = 2.2;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1.0, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+    src.connect(bp); bp.connect(g); g.connect(out(pan)); src.start(t, Math.random() * 0.15); src.stop(t + 0.05);
+  }
+  /* heavy stop of one reel */
+  function thunk(pan){
+    if (!on || !ctx) return;
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), dest = out(pan);
+    o.type = "sine"; o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.14);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + 0.25);
+    const src = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g2 = ctx.createGain();
+    src.buffer = noise; lp.type = "lowpass"; lp.frequency.value = 1400;
+    g2.gain.setValueAtTime(0.5, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+    src.connect(lp); lp.connect(g2); g2.connect(dest); src.start(t); src.stop(t + 0.07);
+  }
+  /* one bright bell "ding" for the jackpot (not a tune) */
+  function ding(){
+    if (!on || !ctx) return;
+    const t = ctx.currentTime;
+    [[1318.5, .35], [2637, .14], [3951, .06]].forEach(([f, v]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + 1.5);
+    });
+  }
+  /* "pop!" when the card appears: a quick rising bubble + a burst like a party popper */
+  function pop(big){
+    if (!on || !ctx) return;
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(big ? 260 : 420, t); o.frequency.exponentialRampToValueAtTime(big ? 1500 : 2000, t + 0.07);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(big ? 1.0 : 0.6, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.15);
+    const src = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), g2 = ctx.createGain();
+    src.buffer = noise; hp.type = "highpass"; hp.frequency.value = big ? 900 : 2500;
+    g2.gain.setValueAtTime(big ? 0.9 : 0.4, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + (big ? 0.18 : 0.08));
+    src.connect(hp); hp.connect(g2); g2.connect(master); src.start(t); src.stop(t + 0.2);
+  }
+  return { init, tick, thunk, ding, pop, get on(){ return on; }, set on(v){ on = v; try{ localStorage.setItem("ss2026-sound", v ? "on" : "off"); }catch(e){} } };
+})();
+const soundBtn = $("sound");
+function paintSound(){ soundBtn.textContent = Sound.on ? "🔊" : "🔇"; soundBtn.setAttribute("aria-pressed", String(Sound.on)); soundBtn.setAttribute("aria-label", Sound.on ? "Sound on" : "Sound off"); }
+soundBtn.addEventListener("click", () => { Sound.on = !Sound.on; if (Sound.on){ Sound.init(); Sound.tick(0); } paintSound(); });
+paintSound();
+
+/* Click once each time a symbol passes the middle line, so the clicks slow down as the reel slows. */
+let tickRaf = 0;
+function startTicks(){
+  const H = symH(), last = reels.map(() => null), pans = [-0.45, 0, 0.45];
+  let lastAt = 0;
+  (function loop(now){
+    reels.forEach((r, i) => {
+      const tr = getComputedStyle(r.strip).transform;
+      const y = tr && tr !== "none" ? new DOMMatrixReadOnly(tr).m42 : 0;
+      const idx = Math.floor(y / H);
+      if (last[i] !== null && idx !== last[i] && now - lastAt > 22){ Sound.tick(pans[i]); lastAt = now; }
+      last[i] = idx;
+    });
+    tickRaf = requestAnimationFrame(loop);
+  })(performance.now());
+}
+function stopTicks(){ cancelAnimationFrame(tickRaf); }
+
+/* ---------- Recording ---------- */
+function deviceLabel(){
+  const ua = navigator.userAgent || "";
+  const kind = /iPad|Tablet/i.test(ua) ? "Tablet" : /Mobi|Android|iPhone|iPod/i.test(ua) ? "Phone" : "Computer";
+  return (kind + " | " + ua).slice(0, 200);
+}
+function record(m, spinNo){
+  if (!RECORD_URL) return;
+  try{
+    fetch(RECORD_URL, { method: "POST", mode: "no-cors", body: new URLSearchParams({
+      giverId: m.giverId, giver: m.giverName, receiverId: m.receiverId, receiver: m.receiverName,
+      spinNo: String(spinNo), device: deviceLabel()
+    }) }).catch(() => {});
+  }catch(e){}
+}
+function nextSpinNo(tag){
+  const k = "ss2026-spins-" + tag.slice(0, 40);
+  let n = 1;
+  try{ n = (parseInt(localStorage.getItem(k), 10) || 0) + 1; localStorage.setItem(k, String(n)); }catch(e){ n = (window.__spins = (window.__spins || 0) + 1); }
+  return n;
+}
+
+/* ---------- Result card ---------- */
+let lastFocus = null;
+function showCard(m){
+  $("rname").textContent = m.receiverName;
+  $("rid").textContent = m.receiverId;
+  lastFocus = document.activeElement;
+  overlay.hidden = false;
+  // restart CSS animations each time
+  overlay.querySelectorAll(".card,.rname").forEach(el => { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; });
+  okBtn.focus();
+  live.textContent = "Your Secret Santa child is " + m.receiverName + ", ID " + m.receiverId + ".";
+  confetti();
+  Sound.pop(false);
+  if (!reduced()) setTimeout(() => { if (!overlay.hidden) Sound.pop(true); }, 380); else Sound.pop(true);
+}
+function hideCard(){
+  overlay.hidden = true;
+  (lastFocus && lastFocus.focus ? lastFocus : spinBtn).focus();
+}
+okBtn.addEventListener("click", hideCard);
+overlay.addEventListener("click", e => { if (e.target === overlay) hideCard(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !overlay.hidden) hideCard(); });
+
+/* ---------- Main ---------- */
+let match = null, tagNow = "", spinning = false;
+
+function setup(){
+  const raw = location.hash.replace(/^#/, "");
+  tagNow = raw;
+  match = readTag(raw);
+  live.textContent = "";
+  reelsEl.classList.remove("win");
+  const hi = $("hi");
+  if (match){
+    hi.replaceChildren(document.createTextNode("Hi "), Object.assign(document.createElement("span"), { className: "nm", textContent: match.giverName }), document.createTextNode("!"));
+    document.title = "Secret Santa · Hi " + match.giverName.split(/\s+/)[0] + "!";
+    $("sub").hidden = false;
+    $("nolink").hidden = true;
+    stage.classList.remove("no-tag");
+    spinBtn.disabled = false;
+    spinBtn.textContent = "SPIN";
+    spinBtn.classList.remove("again");
+  } else {
+    hi.textContent = "Ho ho ho!";
+    $("sub").hidden = true;
+    $("nolink").hidden = false;
+    $("nolinkHint").textContent = raw ? "This link looks incomplete. Copy the full link from HR's email and try again." : "Every employee gets their own link from HR.";
+    stage.classList.add("no-tag");
+    spinBtn.disabled = true;
+  }
+}
+
+async function spin(){
+  if (!match || spinning) return;
+  spinning = true;
+  spinBtn.disabled = true;
+  spinBtn.textContent = "SPINNING…";
+  spinBtn.classList.remove("again");
+  machine.classList.remove("jackpot");
+  reelsEl.classList.remove("win");
+  if (!reduced()){ lever.classList.remove("pull"); void lever.offsetWidth; lever.classList.add("pull"); }
+  record(match, nextSpinNo(tagNow));
+  live.textContent = "Spinning…";
+
+  Sound.init();
+  startTicks();
+  await Promise.all(reels.map(spinReel));
+  stopTicks();
+
+  reelsEl.classList.add("win");
+  Sound.ding();
+  machine.classList.add("jackpot");
+  await new Promise(r => setTimeout(r, reduced() ? 150 : 1400));
+  showCard(match);
+  setTimeout(() => machine.classList.remove("jackpot"), 2600);
+  spinBtn.textContent = "SPIN AGAIN";
+  spinBtn.classList.add("again");
+  spinBtn.disabled = false;
+  spinning = false;
+}
+
+spinBtn.addEventListener("click", spin);
+spinBtn.addEventListener("pointerdown", () => spinBtn.classList.add("down"));
+["pointerup", "pointerleave", "pointercancel"].forEach(ev => spinBtn.addEventListener(ev, () => spinBtn.classList.remove("down")));
+lever.addEventListener("click", spin);
+window.addEventListener("hashchange", () => { if (!spinning){ hideCardSilently(); setup(); } });
+function hideCardSilently(){ overlay.hidden = true; }
+
+setup();
+})();
+</script>
+</body>
+</html>
